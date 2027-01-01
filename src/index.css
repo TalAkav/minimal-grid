@@ -264,3 +264,15 @@ body,
   opacity: 0.35;
   cursor: default;
 }
+
+.stopwatch-shell--tap {
+  cursor: pointer;
+}
+
+.stopwatch-hint {
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+  padding-bottom: max(12px, 3vh);
+}

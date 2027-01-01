@@ -18,20 +18,11 @@ function formatTime(ms: number): string {
 
 export default function Stopwatch({ onBack }: StopwatchProps) {
   const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const startRef = useRef<number>(0);
+  const startRef = useRef<number>(performance.now());
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!running) {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      return;
-    }
-
-    startRef.current = performance.now() - elapsed;
+    startRef.current = performance.now();
 
     const tick = (now: number) => {
       setElapsed(now - startRef.current);
@@ -46,18 +37,28 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
         rafRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
+  }, []);
 
-  const handleReset = () => {
-    setRunning(false);
+  const handleRestart = () => {
+    startRef.current = performance.now();
     setElapsed(0);
   };
 
   return (
-    <main className="stopwatch-shell" aria-label="Stopwatch">
+    <main
+      className="stopwatch-shell stopwatch-shell--tap"
+      aria-label="Stopwatch"
+      onClick={handleRestart}
+    >
       <header className="stopwatch-header">
-        <button type="button" className="back-btn" onClick={onBack}>
+        <button
+          type="button"
+          className="back-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onBack();
+          }}
+        >
           <svg
             width="16"
             height="16"
@@ -82,23 +83,9 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
         </time>
       </section>
 
-      <div className="stopwatch-controls">
-        <button
-          type="button"
-          className="ctrl-btn ctrl-btn--primary"
-          onClick={() => setRunning((prev) => !prev)}
-        >
-          {running ? 'Pause' : 'Start'}
-        </button>
-        <button
-          type="button"
-          className="ctrl-btn"
-          onClick={handleReset}
-          disabled={elapsed === 0 && !running}
-        >
-          Reset
-        </button>
-      </div>
+      <footer className="stopwatch-hint" aria-hidden="true">
+        Tap anywhere to restart
+      </footer>
     </main>
   );
 }
