@@ -18,8 +18,8 @@ interface SupersetConfig {
 const STORAGE_KEY = 'minimal-grid-stopwatch-config';
 
 const PRESET_STEPS: SupersetStep[] = [
-  { id: 'push-ups', text: 'Push ups', color: '#8f1d1d' },
-  { id: 'pull-ups', text: 'Pull ups', color: '#0a0b0d' },
+  { id: 'push-ups', text: 'Next: Push Ups', color: '#8f1d1d' },
+  { id: 'pull-ups', text: 'Next: Pull Ups', color: '#0a0b0d' },
 ];
 
 const DEFAULT_CONFIG: SupersetConfig = {
