@@ -18,8 +18,8 @@ interface SupersetConfig {
 const STORAGE_KEY = 'minimal-grid-stopwatch-config';
 
 const PRESET_STEPS: SupersetStep[] = [
-  { id: 'push-ups', text: 'Next: Push Ups', color: '#ef4444' },
-  { id: 'pull-ups', text: 'Next: Pull Ups', color: '#22c55e' },
+  { id: 'push-ups', text: 'Next: Push Ups', color: '#8f1d1d' },
+  { id: 'pull-ups', text: 'Next: Pull Ups', color: '#0a0b0d' },
 ];
 
 const DEFAULT_CONFIG: SupersetConfig = {
@@ -50,6 +50,16 @@ function loadConfig(): SupersetConfig {
   } catch {
     return DEFAULT_CONFIG;
   }
+}
+
+function isLightColor(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.6;
 }
 
 function formatTime(ms: number): string {
@@ -104,6 +114,8 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
       ? config.steps[stepIndex % config.steps.length]
       : null;
 
+  const lightBg = activeStep ? isLightColor(activeStep.color) : false;
+
   const handleRestart = () => {
     if (settingsOpen) return;
     startRef.current = performance.now();
@@ -136,7 +148,7 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
         {
           id: `step-${Date.now()}`,
           text: `Step ${prev.steps.length + 1}`,
-          color: prev.steps.length % 2 === 0 ? '#ef4444' : '#22c55e',
+          color: prev.steps.length % 2 === 0 ? '#8f1d1d' : '#0a0b0d',
         },
       ],
     }));
@@ -153,7 +165,8 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
 
   return (
     <main
-      className="stopwatch-shell stopwatch-shell--tap"
+      className={`stopwatch-shell stopwatch-shell--tap${lightBg ? ' stopwatch-shell--light' : ''}`}
+      style={activeStep ? { backgroundColor: activeStep.color } : undefined}
       aria-label="Stopwatch"
       onClick={handleRestart}
     >
@@ -197,18 +210,9 @@ export default function Stopwatch({ onBack }: StopwatchProps) {
 
       <section className="stopwatch-center">
         {activeStep && activeStep.text.trim() !== '' && (
-          <div
-            className="stopwatch-step-label"
-            style={{ color: activeStep.color }}
-          >
-            {activeStep.text}
-          </div>
+          <div className="stopwatch-step-label">{activeStep.text}</div>
         )}
-        <time
-          className="stopwatch-display"
-          style={activeStep ? { color: activeStep.color } : undefined}
-          aria-live="off"
-        >
+        <time className="stopwatch-display" aria-live="off">
           {formatTime(elapsed)}
         </time>
       </section>

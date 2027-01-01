@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICE Cutaway — Interactive Internal Combustion Engine Visualizer</title>
+  <meta name="description" content="Real-time dark-mode interactive 4-stroke internal combustion engine cutaway visualizer supporting Inline-4, Flat-4 Boxer, V6, V8 Cross-Plane & Flat-Plane, and V10 with SOHC/DOHC valvetrains." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="3" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <line x1="12" y1="12" x2="12" y2="19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="12" cy="19" r="2.2" stroke="#f97316" stroke-width="1.8" />
+            <line x1="9" y1="6.5" x2="15" y2="6.5" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>ICE Cutaway</h1>
+          <p class="subtitle" id="engineSubtitle">Inline-4 · DOHC · 180° Flat Crank</p>
+        </div>
+      </div>
+
+      <div class="header-readouts">
+        <div class="readout-chip">
+          <span class="readout-label">CRANK ANGLE</span>
+          <span class="readout-value" id="crankAngleReadout">000.0°</span>
+        </div>
+        <div class="readout-chip">
+          <span class="readout-label">CYL 1 STROKE</span>
+          <span class="readout-value stroke-badge" id="cyl1StrokeReadout">INTAKE</span>
+        </div>
+        <button id="toggleLabelsBtn" class="icon-btn active" type="button" aria-pressed="true" title="Toggle moving part labels">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          <span>Labels</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-grid">
+      <section class="canvas-panel" aria-label="Engine Cutaway Visualization">
+        <div class="canvas-wrap">
+          <canvas id="engineCanvas"></canvas>
+        </div>
+
+        <!-- Legend bar -->
+        <div class="stroke-legend" aria-label="4-Stroke Cycle Legend">
+          <div class="legend-item"><span class="swatch intake"></span>Intake</div>
+          <div class="legend-item"><span class="swatch compression"></span>Compression</div>
+          <div class="legend-item"><span class="swatch power"></span>Power</div>
+          <div class="legend-item"><span class="swatch exhaust"></span>Exhaust</div>
+        </div>
+      </section>
+
+      <!-- Live Firing-Order Timeline Strip -->
+      <section class="timeline-panel" aria-label="Live Firing-Order Timeline">
+        <div class="timeline-header">
+          <div class="timeline-title">
+            <span class="section-label">FIRING ORDER</span>
+            <span class="firing-order-seq" id="firingOrderSeq">1 – 3 – 4 – 2</span>
+          </div>
+          <div class="cycle-markers">
+            <span>0°</span>
+            <span>180°</span>
+            <span>360°</span>
+            <span>540°</span>
+            <span>720°</span>
+          </div>
+        </div>
+        <div class="timeline-rows" id="timelineRows"></div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls-panel" aria-label="Engine Controls">
+        <!-- Layout Selector -->
+        <div class="control-group">
+          <span class="section-label">ENGINE LAYOUT</span>
+          <div class="segmented-group" id="layoutButtons" role="group" aria-label="Engine layout">
+            <button type="button" data-layout="inline4" class="seg-btn active">Inline-4</button>
+            <button type="button" data-layout="flat4" class="seg-btn">Flat-4</button>
+            <button type="button" data-layout="v6" class="seg-btn">V6</button>
+            <button type="button" data-layout="v8" class="seg-btn">V8</button>
+            <button type="button" data-layout="v10" class="seg-btn">V10</button>
+          </div>
+        </div>
+
+        <!-- V8 Crank Toggle (visible only when V8 selected) -->
+        <div class="control-group hidden" id="v8CrankGroup">
+          <span class="section-label">V8 CRANKSHAFT</span>
+          <div class="segmented-group" id="crankButtons" role="group" aria-label="V8 crankshaft type">
+            <button type="button" data-crank="cross" class="seg-btn active">Cross-Plane</button>
+            <button type="button" data-crank="flat" class="seg-btn">Flat-Plane</button>
+          </div>
+        </div>
+
+        <!-- Valvetrain Selector -->
+        <div class="control-group">
+          <span class="section-label">VALVETRAIN</span>
+          <div class="segmented-group" id="valvetrainButtons" role="group" aria-label="Valvetrain configuration">
+            <button type="button" data-valvetrain="sohc" class="seg-btn">SOHC (2v)</button>
+            <button type="button" data-valvetrain="dohc" class="seg-btn active">DOHC (4v)</button>
+          </div>
+        </div>
+
+        <!-- RPM & Transport Controls -->
+        <div class="control-group rpm-group">
+          <div class="rpm-header">
+            <span class="section-label">ENGINE SPEED</span>
+            <span class="rpm-value"><span id="rpmReadout">120</span> <small>RPM</small></span>
+          </div>
+          <input
+            type="range"
+            id="rpmSlider"
+            min="0"
+            max="1000"
+            value="340"
+            aria-label="Engine RPM slider from 10 to 8000 RPM"
+          />
+          <div class="rpm-scale">
+            <span>10</span>
+            <span>250</span>
+            <span>1,500</span>
+            <span>4,500</span>
+            <span>8,000</span>
+          </div>
+        </div>
+
+        <div class="control-group transport-group">
+          <span class="section-label">PLAYBACK</span>
+          <div class="transport-buttons">
+            <button type="button" id="stepBackBtn" class="icon-btn" title="Step back 15° (Left Arrow)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>-15°</span>
+            </button>
+            <button type="button" id="playPauseBtn" class="primary-btn" title="Play / Pause (Space)">
+              <svg id="pauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+              </svg>
+              <svg id="playIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span id="playPauseLabel">Pause</span>
+            </button>
+            <button type="button" id="stepFwdBtn" class="icon-btn" title="Step forward 15° (Right Arrow)">
+              <span>+15°</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="engines.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
